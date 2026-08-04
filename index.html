@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رحلة همزة | Fox Autumn Journey 🦊</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #0f0a07;
+            --bg-warm: #1e110b;
+            --primary-amber: #e65c00;
+            --primary-gold: #f99f1b;
+            --accent-soft: #ffc87c;
+            --text-light: #fff8f0;
+            --text-muted: #b89f8d;
+            --glass-bg: rgba(30, 17, 11, 0.75);
+            --glass-border: rgba(249, 159, 27, 0.25);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            --font-arabic: 'Amiri', serif;
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            font-family: var(--font-sans);
+            direction: ltr;
+        }
+
+        #bgCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.08);
+            border-color: var(--primary-gold);
+        }
+
+        .sound-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-light);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: var(--glass-shadow);
+            width: 100%;
+            max-width: 540px;
+            padding: 32px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-amber), var(--primary-gold));
+            color: #100803;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px rgba(230, 92, 0, 0.35);
+            margin-top: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-sans);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(249, 159, 27, 0.5);
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-soft));
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .arabic-name {
+            font-family: var(--font-arabic);
+            direction: rtl;
+            display: inline-block;
+            color: var(--primary-gold);
+            font-weight: 700;
+        }
+
+        .fox-avatar {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 12px;
+            position: relative;
+            filter: drop-shadow(0 6px 16px rgba(230, 92, 0, 0.4));
+        }
+
+        .terminal {
+            width: 100%;
+            background: rgba(10, 5, 3, 0.9);
+            border: 1px solid rgba(249, 159, 27, 0.25);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-align: left;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.7);
+        }
+
+        .terminal .line {
+            margin-bottom: 8px;
+            opacity: 0;
+            animation: fadeIn 0.4s forwards;
+        }
+
+        .terminal .highlight {
+            color: var(--primary-gold);
+        }
+
+        .terminal .success {
+            color: #73c991;
+        }
+
+        .dialogue-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: var(--text-light);
+            min-height: 60px;
+            margin: 16px 0;
+        }
+
+        .game-canvas-wrapper {
+            width: 100%;
+            height: 280px;
+            background: rgba(15, 8, 4, 0.7);
+            border-radius: 16px;
+            border: 1px solid rgba(249, 159, 27, 0.2);
+            position: relative;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        /* Star & Catch Objects */
+        .falling-star {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            z-index: 10;
+            touch-action: manipulation;
+        }
+
+        .certificate {
+            background: linear-gradient(145deg, #2b1409, #150904);
+            border: 2px solid var(--primary-gold);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            box-shadow: inset 0 0 20px rgba(249, 159, 27, 0.15), 0 10px 30px rgba(0,0,0,0.6);
+            position: relative;
+            margin-top: 16px;
+        }
+
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px dashed rgba(249, 159, 27, 0.35);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .cert-title {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--primary-gold);
+            margin-bottom: 12px;
+        }
+
+        .cert-name {
+            font-family: var(--font-arabic);
+            font-size: 2.2rem;
+            color: var(--text-light);
+            margin: 8px 0;
+        }
+
+        .cert-status {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+
+        .pulse {
+            animation: pulseSlow 2.5s infinite ease-in-out;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 24px 18px;
+            }
+            .dialogue-text {
+                font-size: 1.05rem;
+            }
+            .game-canvas-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="sound-toggle" id="soundBtn" onclick="toggleAudio()" title="Toggle Mute">
+        <svg id="soundIcon" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z"/>
+        </svg>
+    </div>
+
+    <div id="gameContainer">
+
+        <!-- INTRO SCREEN -->
+        <div class="screen active" id="screen-intro">
+            <div class="glass-card active" id="intro-card">
+                <div class="terminal" id="terminal-box"></div>
+                
+                <div id="intro-dialogue" style="display: none; width: 100%;">
+                    <!-- Cute Fox SVG Avatar -->
+                    <svg class="fox-avatar pulse" viewBox="0 0 100 100">
+                        <!-- Ears -->
+                        <polygon points="18,15 38,45 8,45" fill="#e65c00" />
+                        <polygon points="22,22 34,42 14,42" fill="#ffc87c" />
+                        <polygon points="82,15 62,45 92,45" fill="#e65c00" />
+                        <polygon points="78,22 66,42 86,42" fill="#ffc87c" />
+                        <!-- Head -->
+                        <polygon points="50,90 10,40 90,40" fill="#e65c00" />
+                        <!-- Cheeks -->
+                        <polygon points="50,90 10,40 38,62" fill="#fff8f0" />
+                        <polygon points="50,90 90,40 62,62" fill="#fff8f0" />
+                        <!-- Eyes -->
+                        <ellipse cx="35" cy="50" rx="4" ry="6" fill="#100803" />
+                        <ellipse cx="65" cy="50" rx="4" ry="6" fill="#100803" />
+                        <circle cx="33" cy="48" r="1.5" fill="#fff8f0" />
+                        <circle cx="63" cy="48" r="1.5" fill="#fff8f0" />
+                        <!-- Nose -->
+                        <polygon points="46,80 54,80 50,86" fill="#100803" />
+                    </svg>
+
+                    <div class="dialogue-text" id="intro-text"></div>
+                    <button class="btn" id="intro-start-btn" style="opacity: 0; transition: opacity 0.5s;" onclick="startGame()">Start 🦊</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GAMEPLAY SCREEN -->
+        <div class="screen" id="screen-game">
+            <div class="glass-card active">
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);" id="game-step-indicator">STAGE 1/7</span>
+                    <span style="font-size: 0.85rem; color: var(--primary-gold); font-family: var(--font-mono);" id="game-score"></span>
+                </div>
+
+                <div class="dialogue-text" id="game-prompt">Prompt text...</div>
+
+                <div class="game-canvas-wrapper" id="mini-game-container"></div>
+
+                <div id="game-controls" style="min-height: 50px; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;"></div>
+            </div>
+        </div>
+
+        <!-- FAKE ENDING SCREEN -->
+        <div class="screen" id="screen-fake-end">
+            <div class="glass-card active">
+                <h2 style="font-weight: 300; letter-spacing: 2px; margin-bottom: 12px; color: var(--text-muted);">STATUS</h2>
+                <h1 style="font-size: 2rem; color: var(--primary-gold); margin-bottom: 20px;">Challenge Complete! 🦊</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px;">You survived all the annoying traps. Click exit to wrap up.</p>
+                <button class="btn" onclick="triggerRealEnding()">Exit Game</button>
+            </div>
+        </div>
+
+        <!-- FINAL REAL ENDING SCREEN -->
+        <div class="screen" id="screen-final">
+            <div class="glass-card active" id="final-card" style="max-width: 580px;">
+                
+                <svg class="fox-avatar" viewBox="0 0 100 100" style="width: 65px; height: 65px; margin-bottom: 8px;">
+                    <polygon points="18,15 38,45 8,45" fill="#e65c00" />
+                    <polygon points="82,15 62,45 92,45" fill="#e65c00" />
+                    <polygon points="50,90 10,40 90,40" fill="#e65c00" />
+                    <polygon points="50,90 10,40 38,62" fill="#fff8f0" />
+                    <polygon points="50,90 90,40 62,62" fill="#fff8f0" />
+                    <ellipse cx="35" cy="50" rx="4" ry="6" fill="#100803" />
+                    <ellipse cx="65" cy="50" rx="4" ry="6" fill="#100803" />
+                    <polygon points="46,80 54,80 50,86" fill="#100803" />
+                </svg>
+
+                <div class="dialogue-text" id="final-dialogue" style="min-height: 140px; font-size: 1.1rem; line-height: 1.8;"></div>
+
+                <div id="certificate-wrapper" style="display: none; width: 100%; opacity: 0; transition: opacity 1s ease;">
+                    <div class="certificate">
+                        <div class="cert-title">Official Recognition</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">Friend Certificate 🦊</div>
+                        <div class="cert-name arabic-name">همزة</div>
+                        <div class="cert-status">Status: Master of Patience</div>
+                    </div>
+                    
+                    <button class="btn" onclick="finishExperience()" style="margin-top: 20px;">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CREDITS OUTRO SCREEN -->
+        <div class="screen" id="screen-credits">
+            <div style="text-align: center; color: var(--text-muted); font-size: 1.2rem; opacity: 0; transition: opacity 1.5s ease; line-height: 2;" id="credits-text">
+                <div>Made especially for <span class="arabic-name" style="font-size: 1.6rem; color: var(--primary-gold);">همزة</span>.</div>
+                <div style="margin-top: 15px; font-size: 1rem; color: var(--primary-amber); font-family: var(--font-arabic);">من صديقتك الصدوقة قطوطة 🐾🦊</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        class AudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.isInitialized = false;
+            }
+
+            init() {
+                if (this.isInitialized) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    this.ctx = new AudioContext();
+                    this.isInitialized = true;
+                }
+            }
+
+            playTone(freq, type = 'sine', duration = 0.5, startGain = 0.1) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    
+                    gain.gain.setValueAtTime(startGain, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            }
+
+            playPianoNote(freq) {
+                this.playTone(freq, 'sine', 1.5, 0.15);
+                this.playTone(freq * 2, 'triangle', 0.8, 0.03);
+            }
+
+            playChime() {
+                if (this.muted || !this.ctx) return;
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                    setTimeout(() => this.playTone(freq, 'sine', 0.6, 0.08), idx * 80);
+                });
+            }
+
+            playClick() {
+                this.playTone(320, 'sine', 0.05, 0.05);
+            }
+
+            playBuzzer() {
+                this.playTone(150, 'sawtooth', 0.25, 0.08);
+            }
+        }
+
+        const audio = new AudioEngine();
+
+        function toggleAudio() {
+            audio.init();
+            audio.muted = !audio.muted;
+            const icon = document.getElementById('soundIcon');
+            if (audio.muted) {
+                icon.innerHTML = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>`;
+            } else {
+                icon.innerHTML = `<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3z"/>`;
+                audio.playClick();
+            }
+        }
+
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+        let isNightMode = false;
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = Math.random() * bgCanvas.height - bgCanvas.height;
+                this.size = Math.random() * 4 + 2;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.speedX = Math.random() * 0.6 - 0.3;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.rotation = Math.random() * 360;
+                this.rotSpeed = (Math.random() - 0.5) * 2;
+                this.color = isNightMode 
+                    ? `rgba(255, 200, 124, ${this.opacity})` 
+                    : `rgba(${230 + Math.floor(Math.random()*25)}, ${90 + Math.floor(Math.random()*60)}, 20, ${this.opacity})`;
+            }
+
+            update() {
+                if (isNightMode) {
+                    this.y -= this.speedY * 0.3;
+                    this.x += Math.sin(this.y * 0.02) * 0.5;
+                    if (this.y < -10) this.y = bgCanvas.height + 10;
+                } else {
+                    this.y += this.speedY;
+                    this.x += Math.sin(this.y * 0.01) * 0.8 + this.speedX;
+                    this.rotation += this.rotSpeed;
+                    if (this.y > bgCanvas.height + 10) this.reset();
+                }
+            }
+
+            draw() {
+                bgCtx.save();
+                bgCtx.translate(this.x, this.y);
+                bgCtx.rotate((this.rotation * Math.PI) / 180);
+                
+                if (isNightMode) {
+                    bgCtx.beginPath();
+                    bgCtx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    bgCtx.fillStyle = this.color;
+                    bgCtx.shadowBlur = 10;
+                    bgCtx.shadowColor = "rgba(255, 200, 124, 0.8)";
+                    bgCtx.fill();
+                } else {
+                    bgCtx.beginPath();
+                    bgCtx.ellipse(0, 0, this.size, this.size * 1.8, 0, 0, Math.PI * 2);
+                    bgCtx.fillStyle = this.color;
+                    bgCtx.fill();
+                }
+                
+                bgCtx.restore();
+            }
+        }
+
+        for (let i = 0; i < 35; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        const STATE_KEY = 'fox_journey_hamza_save';
+        let gameState = {
+            currentStage: 0,
+            hasPressedDontButton: false,
+            completed: false
+        };
+
+        function saveGame() {
+            try {
+                localStorage.setItem(STATE_KEY, JSON.stringify(gameState));
+            } catch(e) {}
+        }
+
+        function loadGame() {
+            try {
+                const data = localStorage.getItem(STATE_KEY);
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (typeof parsed.currentStage === 'number') {
+                        gameState = parsed;
+                    }
+                }
+            } catch(e) {}
+        }
+
+        const terminalLines = [
+            { text: "> INITIALIZING FOX KIN...", delay: 200 },
+            { text: "> SEARCHING FOREST PATH...", delay: 800 },
+            { text: "> PLAYER DETECTED.", delay: 1400, class: 'highlight' },
+            { text: "> WELCOME: <span class='arabic-name'>همزة</span> 🦊", delay: 2000 },
+            { text: "> STATUS: ANNOYINGLY READY", delay: 2600, class: 'success' }
+        ];
+
+        function runTerminalIntro() {
+            const box = document.getElementById('terminal-box');
+            terminalLines.forEach(item => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = `line ${item.class || ''}`;
+                    div.innerHTML = item.text;
+                    box.appendChild(div);
+                    audio.playClick();
+                }, item.delay);
+            });
+
+            setTimeout(() => {
+                document.getElementById('terminal-box').style.display = 'none';
+                document.getElementById('intro-dialogue').style.display = 'block';
+                typeDialogue("intro-text", "Hey! I'm the Autumn Fox 🦊\nI've set up a few tricky tests for you...", () => {
+                    const btn = document.getElementById('intro-start-btn');
+                    btn.style.opacity = '1';
+                });
+            }, 3400);
+        }
+
+        function typeDialogue(elementId, text, callback, speed = 40) {
+            audio.init();
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            let idx = 0;
+
+            function step() {
+                if (idx < text.length) {
+                    const char = text.charAt(idx);
+                    if (char === '\n') {
+                        container.innerHTML += '<br>';
+                    } else {
+                        container.innerHTML += char;
+                    }
+                    if (idx % 3 === 0) audio.playTone(420 + Math.random()*120, 'sine', 0.03, 0.02);
+                    idx++;
+                    setTimeout(step, speed);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            step();
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            target.classList.add('active');
+        }
+
+        function startGame() {
+            audio.init();
+            audio.playClick();
+            switchScreen('screen-game');
+            loadStage(gameState.currentStage);
+        }
+
+        function loadStage(stageIdx) {
+            gameState.currentStage = stageIdx;
+            saveGame();
+
+            const container = document.getElementById('mini-game-container');
+            const controls = document.getElementById('game-controls');
+            const indicator = document.getElementById('game-step-indicator');
+            const scoreDisp = document.getElementById('game-score');
+
+            container.innerHTML = '';
+            controls.innerHTML = '';
+            scoreDisp.innerText = '';
+            container.style.display = 'block';
+
+            indicator.innerText = `STAGE ${stageIdx + 1}/7`;
+
+            switch(stageIdx) {
+                case 0: playStarCollector(); break;
+                case 1: playMazeGame(); break;
+                case 2: playFleeingButton(); break;
+                case 3: playCookieCatcher(); break;
+                case 4: playChestPuzzle(); break;
+                case 5: playWrongColorGame(); break;
+                case 6: playCuriosityButton(); break;
+                default: switchScreen('screen-fake-end'); break;
+            }
+        }
+
+        // STAGE 0: Star Collector Fixed
+        let starLoopId = null;
+        function playStarCollector() {
+            document.getElementById('game-prompt').innerText = "1. Catch 5 falling stars to light the fox's path.";
+            const container = document.getElementById('mini-game-container');
+            container.style.position = 'relative';
+
+            if (starLoopId) {
+                cancelAnimationFrame(starLoopId);
+                starLoopId = null;
+            }
+
+            let caught = 0;
+            const target = 5;
+            document.getElementById('game-score').innerText = `Stars: ${caught}/${target}`;
+
+            let activeStars = [];
+
+            function spawnStar() {
+                if (caught >= target) return;
+                const star = document.createElement('div');
+                star.className = 'falling-star';
+                star.innerHTML = `<svg viewBox="0 0 24 24" fill="#f99f1b"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+
+                const x = Math.random() * (container.clientWidth - 40);
+                star.style.left = Math.max(0, x) + 'px';
+                
+                let starObj = { el: star, y: -40, speed: 1.5 + Math.random() * 1.5 };
+                star.style.top = starObj.y + 'px';
+
+                star.onclick = (e) => {
+                    e.stopPropagation();
+                    audio.playPianoNote(523.25 + (caught * 100));
+                    caught++;
+                    document.getElementById('game-score').innerText = `Stars: ${caught}/${target}`;
+                    
+                    star.remove();
+                    activeStars = activeStars.filter(s => s.el !== star);
+                    
+                    if (caught >= target) {
+                        if (starLoopId) {
+                            cancelAnimationFrame(starLoopId);
+                            starLoopId = null;
+                        }
+                        setTimeout(() => loadStage(1), 500);
+                    } else {
+                        spawnStar();
+                    }
+                };
+
+                container.appendChild(star);
+                activeStars.push(starObj);
+            }
+
+            function updateStars() {
+                for (let i = activeStars.length - 1; i >= 0; i--) {
+                    let s = activeStars[i];
+                    s.y += s.speed;
+                    s.el.style.top = s.y + 'px';
+
+                    if (s.y > container.clientHeight) {
+                        s.y = -40;
+                        s.x = Math.random() * (container.clientWidth - 40);
+                        s.el.style.left = Math.max(0, s.x) + 'px';
+                    }
+                }
+
+                if (caught < target) {
+                    starLoopId = requestAnimationFrame(updateStars);
+                }
+            }
+
+            spawnStar();
+            setTimeout(spawnStar, 600);
+            starLoopId = requestAnimationFrame(updateStars);
+        }
+
+        // STAGE 1: Maze Game
+        function playMazeGame() {
+            document.getElementById('game-prompt').innerText = "2. Guide the Fox 🦊 through the woods.";
+            const container = document.getElementById('mini-game-container');
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            let player = { x: 30, y: 30, radius: 12 };
+            const goal = { x: canvas.width - 35, y: canvas.height - 35, radius: 16 };
+
+            const walls = [
+                { x: 0, y: 80, w: canvas.width - 80, h: 12 },
+                { x: 80, y: 160, w: canvas.width - 80, h: 12 }
+            ];
+
+            function drawMaze() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                ctx.beginPath();
+                ctx.arc(goal.x, goal.y, goal.radius, 0, Math.PI * 2);
+                ctx.fillStyle = "#f99f1b";
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#f99f1b";
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = "rgba(230, 92, 0, 0.5)";
+                walls.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
+
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+                ctx.fillStyle = "#fff8f0";
+                ctx.fill();
+            }
+
+            function move(dx, dy) {
+                let nextX = player.x + dx;
+                let nextY = player.y + dy;
+
+                let collide = false;
+                walls.forEach(w => {
+                    if (nextX + player.radius > w.x && nextX - player.radius < w.x + w.w &&
+                        nextY + player.radius > w.y && nextY - player.radius < w.y + w.h) {
+                        collide = true;
+                    }
+                });
+
+                if (nextX - player.radius < 0 || nextX + player.radius > canvas.width ||
+                    nextY - player.radius < 0 || nextY + player.radius > canvas.height) {
+                    collide = true;
+                }
+
+                if (!collide) {
+                    player.x = nextX;
+                    player.y = nextY;
+                    audio.playTone(280, 'sine', 0.05, 0.02);
+                } else {
+                    audio.playBuzzer();
+                }
+
+                drawMaze();
+
+                const dist = Math.hypot(player.x - goal.x, player.y - goal.y);
+                if (dist < player.radius + goal.radius) {
+                    audio.playChime();
+                    setTimeout(() => loadStage(2), 500);
+                }
+            }
+
+            drawMaze();
+
+            const controls = document.getElementById('game-controls');
+            controls.innerHTML = `
+                <button class="btn" style="padding: 8px 16px;" onclick="window.moveMaze(0, -20)">▲</button>
+                <button class="btn" style="padding: 8px 16px;" onclick="window.moveMaze(-20, 0)">◀</button>
+                <button class="btn" style="padding: 8px 16px;" onclick="window.moveMaze(20, 0)">▶</button>
+                <button class="btn" style="padding: 8px 16px;" onclick="window.moveMaze(0, 20)">▼</button>
+            `;
+            window.moveMaze = move;
+        }
+
+        // STAGE 2: Annoying Fleeing Button 😈
+        function playFleeingButton() {
+            document.getElementById('game-prompt').innerText = "3. Try to click the stubborn button! 🦊";
+            const container = document.getElementById('mini-game-container');
+            container.style.position = 'relative';
+
+            let clicksNeeded = 3;
+            document.getElementById('game-score').innerText = `Catches left: ${clicksNeeded}`;
+
+            const runnerBtn = document.createElement('button');
+            runnerBtn.className = 'btn';
+            runnerBtn.innerText = 'Catch Me! 🐾';
+            runnerBtn.style.position = 'absolute';
+            runnerBtn.style.left = '40%';
+            runnerBtn.style.top = '40%';
+
+            function flee() {
+                const maxX = container.clientWidth - 110;
+                const maxY = container.clientHeight - 50;
+                runnerBtn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+                runnerBtn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+            }
+
+            runnerBtn.onmouseover = flee;
+            runnerBtn.ontouchstart = (e) => { e.preventDefault(); flee(); };
+
+            runnerBtn.onclick = () => {
+                clicksNeeded--;
+                audio.playPianoNote(600 + (3 - clicksNeeded) * 150);
+                document.getElementById('game-score').innerText = `Catches left: ${clicksNeeded}`;
+                if (clicksNeeded <= 0) {
+                    audio.playChime();
+                    setTimeout(() => loadStage(3), 400);
+                } else {
+                    flee();
+                }
+            };
+
+            container.appendChild(runnerBtn);
+        }
+
+        // STAGE 3: Cookie Catcher
+        function playCookieCatcher() {
+            document.getElementById('game-prompt').innerText = "4. Collect warm snacks for the fox 🍪";
+            const container = document.getElementById('mini-game-container');
+            container.style.position = 'relative';
+            
+            let caught = 0;
+            const target = 4;
+            document.getElementById('game-score').innerText = `Cookies: ${caught}/${target}`;
+
+            function spawnCookie() {
+                if (caught >= target) return;
+                const cookie = document.createElement('div');
+                cookie.style.position = 'absolute';
+                cookie.style.width = '42px';
+                cookie.style.height = '42px';
+                cookie.style.borderRadius = '50%';
+                cookie.style.backgroundColor = '#e65c00';
+                cookie.style.border = '2px solid #f99f1b';
+                cookie.style.display = 'flex';
+                cookie.style.alignItems = 'center';
+                cookie.style.justifyContent = 'center';
+                cookie.style.fontSize = '20px';
+                cookie.style.cursor = 'pointer';
+                cookie.innerText = '🍪';
+
+                cookie.style.left = Math.random() * (container.clientWidth - 50) + 'px';
+                cookie.style.top = Math.random() * (container.clientHeight - 50) + 'px';
+
+                container.appendChild(cookie);
+
+                cookie.onclick = () => {
+                    audio.playPianoNote(659.25);
+                    caught++;
+                    document.getElementById('game-score').innerText = `Cookies: ${caught}/${target}`;
+                    cookie.remove();
+                    if (caught >= target) {
+                        setTimeout(() => loadStage(4), 500);
+                    } else {
+                        spawnCookie();
+                    }
+                };
+            }
+
+            spawnCookie();
+        }
+
+        // STAGE 4: Chest Puzzle
+        function playChestPuzzle() {
+            document.getElementById('game-prompt').innerText = "5. Pick the correct secret treasure chest.";
+            const container = document.getElementById('mini-game-container');
+            container.style.display = 'flex';
+            container.style.justifyContent = 'space-evenly';
+            container.style.alignItems = 'center';
+
+            const correctIdx = Math.floor(Math.random() * 3);
+
+            for (let i = 0; i < 3; i++) {
+                const chest = document.createElement('div');
+                chest.style.width = '70px';
+                chest.style.height = '60px';
+                chest.style.background = 'linear-gradient(135deg, #3a1608, #1a0b04)';
+                chest.style.border = '2px solid #e65c00';
+                chest.style.borderRadius = '12px';
+                chest.style.cursor = 'pointer';
+                chest.style.display = 'flex';
+                chest.style.alignItems = 'center';
+                chest.style.justifyContent = 'center';
+                chest.style.fontSize = '24px';
+                chest.innerText = '📦';
+
+                chest.onclick = () => {
+                    if (i === correctIdx) {
+                        chest.innerText = '🦊';
+                        chest.style.borderColor = '#f99f1b';
+                        audio.playChime();
+                        setTimeout(() => {
+                            container.style.display = 'block';
+                            loadStage(5);
+                        }, 800);
+                    } else {
+                        audio.playBuzzer();
+                        chest.innerText = '💨';
+                        setTimeout(() => { chest.innerText = '📦'; }, 600);
+                    }
+                };
+
+                container.appendChild(chest);
+            }
+        }
+
+        // STAGE 5: Annoying Color Mind Game 🧠
+        function playWrongColorGame() {
+            document.getElementById('game-prompt').innerText = '6. Click the word that matches the COLOR text! 🧠';
+            const container = document.getElementById('mini-game-container');
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.alignItems = 'center';
+            container.style.justifyContent = 'center';
+
+            const colors = [
+                { name: 'Red 🔴', code: '#ff4d4d' },
+                { name: 'Green 🟢', code: '#4dff88' },
+                { name: 'Yellow 🟡', code: '#f99f1b' }
+            ];
+
+            let targetColor = colors[Math.floor(Math.random() * colors.length)];
+            let wordColor = colors[(colors.indexOf(targetColor) + 1) % colors.length];
+
+            const textDisplay = document.createElement('div');
+            textDisplay.style.fontSize = '2rem';
+            textDisplay.style.fontWeight = 'bold';
+            textDisplay.style.color = targetColor.code;
+            textDisplay.innerText = wordColor.name;
+            textDisplay.style.marginBottom = '20px';
+
+            container.appendChild(textDisplay);
+
+            const controls = document.getElementById('game-controls');
+            colors.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.style.padding = '8px 16px';
+                btn.innerText = c.name;
+                btn.onclick = () => {
+                    if (c.code === targetColor.code) {
+                        audio.playChime();
+                        setTimeout(() => loadStage(6), 400);
+                    } else {
+                        audio.playBuzzer();
+                        document.getElementById('game-prompt').innerText = 'Wrong! Look at the COLOR, not the word! 😜';
+                    }
+                };
+                controls.appendChild(btn);
+            });
+        }
+
+        // STAGE 6: Curiosity Button
+        function playCuriosityButton() {
+            document.getElementById('game-prompt').innerText = "7. Almost home...";
+            const container = document.getElementById('mini-game-container');
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.justifyContent = 'center';
+            container.style.alignItems = 'center';
+
+            const dontBtn = document.createElement('button');
+            dontBtn.className = 'btn';
+            dontBtn.style.background = 'linear-gradient(135deg, #8a1f11, #c4331d)';
+            dontBtn.style.color = '#fff8f0';
+            dontBtn.innerText = "Don't press 🚫";
+
+            const continueBtn = document.createElement('button');
+            continueBtn.className = 'btn';
+            continueBtn.innerText = 'Finish Journey 🦊';
+            continueBtn.style.marginTop = '16px';
+
+            dontBtn.onclick = () => {
+                gameState.hasPressedDontButton = true;
+                audio.playClick();
+                dontBtn.disabled = true;
+                dontBtn.style.opacity = '0.5';
+
+                document.getElementById('game-prompt').innerText = "The fox smiles warmly...";
+                
+                setTimeout(() => {
+                    document.getElementById('game-prompt').innerText = '"I knew your curiosity would win." 🦊';
+                }, 800);
+            };
+
+            continueBtn.onclick = () => {
+                audio.playClick();
+                container.style.display = 'block';
+                switchScreen('screen-fake-end');
+            };
+
+            container.appendChild(dontBtn);
+            container.appendChild(continueBtn);
+        }
+
+        function triggerRealEnding() {
+            audio.playClick();
+            switchScreen('screen-final');
+            isNightMode = true;
+
+            const messages = [
+                "One last thing...",
+                "Honestly...",
+                "This wasn't just a set of silly fox puzzles.",
+                "I wanted to build something fun and warm for you.",
+                "So...",
+                "Thank God you exist.",
+                "Thanks for being an awesome friend.",
+                "I appreciate every moment and chat with you.",
+                "I hope this made you smile today! 🦊✨",
+                "Take care of yourself always.",
+                "See you around, همزة."
+            ];
+
+            let index = 0;
+
+            function showNextLine() {
+                if (index < messages.length) {
+                    const freqs = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 523.25];
+                    audio.playPianoNote(freqs[index % freqs.length]);
+
+                    let textToType = messages[index];
+                    if (textToType.includes("همزة")) {
+                        textToType = textToType.replace("همزة", "<span class='arabic-name'>همزة</span>");
+                    }
+
+                    typeDialogue("final-dialogue", textToType, () => {
+                        setTimeout(showNextLine, 1800);
+                    }, 50);
+
+                    index++;
+                } else {
+                    setTimeout(() => {
+                        document.getElementById('final-dialogue').style.display = 'none';
+                        const cert = document.getElementById('certificate-wrapper');
+                        cert.style.display = 'block';
+                        setTimeout(() => cert.style.opacity = '1', 50);
+                        audio.playChime();
+                    }, 600);
+                }
+            }
+
+            showNextLine();
+        }
+
+        function finishExperience() {
+            audio.playClick();
+            switchScreen('screen-credits');
+            setTimeout(() => {
+                document.getElementById('credits-text').style.opacity = '1';
+            }, 300);
+        }
+
+        window.addEventListener('load', () => {
+            loadGame();
+            runTerminalIntro();
+        });
+    </script>
+</body>
+</html>
